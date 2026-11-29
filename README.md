@@ -1,11 +1,13 @@
-# prazos-juridicos
-Ferramenta de código aberto para acompanhar prazos e pendências em pequenos escritórios jurídicos.
 # Prazos Jurídicos
 
-Projeto de código aberto, em fase inicial, para ajudar pequenos
-escritórios jurídicos brasileiros a acompanhar prazos e pendências.
+Ferramenta em português para pequenos escritórios jurídicos brasileiros acompanharem prazos, documentos pendentes e os responsáveis por cada tarefa.
 
-A primeira versão permitirá cadastrar tarefas com prazo, responsável,
-status e documentos pendentes, além de filtrar o que vence na semana.
+## Como testar
 
-Os exemplos e testes usarão dados fictícios.
+Baixe o arquivo [index.html](./index.html) e abra-o no navegador. O protótipo roda localmente, sem servidor ou cadastro. Use somente dados fictícios.
+
+Cadastre uma tarefa com prazo e responsável e, se quiser, informe os documentos pendentes. Você pode concluir ou reabrir uma tarefa e filtrar as pendências com prazo até domingo, incluindo as vencidas. Quando o navegador permite o armazenamento local, as tarefas ficam salvas nele.
+
+## Estado do projeto
+
+Protótipo inicial. Próximos passos: testar os filtros em diferentes datas e documentar cenários de uso. Sugestões podem ser enviadas pelas Issues do repositório.
