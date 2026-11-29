@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prazos Jurídicos</title>
+<style>
+body{font:1rem system-ui;color:#16312d;background:#f4f8f6;margin:2rem auto;padding:0 1rem;max-width:48rem}
+form,li{background:white;border:1px solid #b6cbc3;border-radius:.7rem;padding:1rem;margin-bottom:.8rem}
+label{display:block;margin-bottom:.7rem} input,select,button{font:inherit;padding:.45rem;max-width:100%}
+input{display:block;box-sizing:border-box;width:100%}button{cursor:pointer}li p{overflow-wrap:anywhere}
+</style>
+<main>
+<h1>Prazos Jurídicos</h1>
+<p>Protótipo local. Use dados fictícios.</p>
+<form id="cadastro">
+<label>Tarefa<input name="tarefa" required maxlength="120"></label>
+<label>Prazo<input name="prazo" type="date" required></label>
+<label>Responsável<input name="responsavel" required maxlength="80"></label>
+<label>Documentos pendentes<input name="documentos" maxlength="200"></label>
+<button>Cadastrar pendência</button>
+</form>
+<label>Exibir
+<select id="filtro">
+<option value="todas">Todas as tarefas</option>
+<option value="semana">Pendentes com prazo até domingo</option>
+<option value="concluidas">Concluídas</option>
+</select>
+</label>
+<p id="estado" role="status"></p>
+<ul id="lista"></ul>
+</main>
+<script>
+const chave = "prazos-juridicos-v1";
+const formulario = document.querySelector("#cadastro");
+const filtro = document.querySelector("#filtro");
+const lista = document.querySelector("#lista");
+const estado = document.querySelector("#estado");
+let tarefas = [];
+try {
+  tarefas = JSON.parse(localStorage.getItem(chave) || "[]");
+} catch {}
+function salvar() {
+  try {
+    localStorage.setItem(chave, JSON.stringify(tarefas));
+    renderizar();
+  } catch {
+    renderizar();
+    estado.textContent += " O navegador não conseguiu salvar os dados para a próxima sessão.";
+  }
+}
+function dataLocal(data) {
+  return [data.getFullYear(), data.getMonth() + 1, data.getDate()]
+    .map(parte => String(parte).padStart(2, "0")).join("-");
+}
+function renderizar() {
+  const domingo = new Date();
+  domingo.setDate(domingo.getDate() + (7 - domingo.getDay()) % 7);
+  const fim = dataLocal(domingo);
+  const visiveis = tarefas.filter(tarefa => {
+    if (filtro.value === "semana") return !tarefa.concluida && tarefa.prazo <= fim;
+    if (filtro.value === "concluidas") return tarefa.concluida;
+    return true;
+  }).sort((a, b) => a.prazo.localeCompare(b.prazo));
+  lista.replaceChildren();
+  estado.textContent = visiveis.length ? visiveis.length + " tarefa(s)" : "Nenhuma tarefa para exibir.";
+  for (const tarefa of visiveis) {
+    const item = document.createElement("li");
+    const titulo = document.createElement("strong");
+    titulo.textContent = tarefa.tarefa;
+    const detalhes = document.createElement("p");
+    const prazo = tarefa.prazo.split("-").reverse().join("/");
+    detalhes.textContent = prazo + " · " + tarefa.responsavel + " · " +
+      (tarefa.concluida ? "Concluída" : "Pendente") +
+      (tarefa.documentos ? " · Documentos: " + tarefa.documentos : "");
+    const botao = document.createElement("button");
+    botao.textContent = tarefa.concluida ? "Reabrir" : "Concluir";
+    botao.addEventListener("click", () => {
+      tarefa.concluida = !tarefa.concluida;
+      salvar();
+    });
+    item.append(titulo, detalhes, botao);
+    lista.append(item);
+  }
+}
+formulario.addEventListener("submit", evento => {
+  evento.preventDefault();
+  const tarefa = Object.fromEntries(new FormData(formulario));
+  if (!tarefa.tarefa.trim() || !tarefa.responsavel.trim()) {
+    estado.textContent = "Informe a tarefa e o responsável.";
+    return;
+  }
+  tarefas.push({ ...tarefa, concluida: false });
+  formulario.reset();
+  filtro.value = "todas";
+  salvar();
+});
+filtro.addEventListener("change", renderizar);
+renderizar();
+</script>
+</html>
